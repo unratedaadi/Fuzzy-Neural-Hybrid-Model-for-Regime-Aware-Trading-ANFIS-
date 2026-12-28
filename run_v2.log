@@ -1,0 +1,116 @@
+mkdir -p failed for path /home/user/.config/matplotlib: [Errno 20] Not a directory: '/home/user/.config/matplotlib'
+Matplotlib created a temporary cache directory at /tmp/matplotlib-dkfg431i because there was an issue with the default path (/home/user/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+======================================================================
+ANFIS V2 — downloading SPY + VIX
+======================================================================
+Regime distribution (full):
+regime_target
+-1.0    0.106975
+ 0.0    0.252259
+ 1.0    0.640766
+Name: proportion, dtype: float64
+  -1 Bear, 0 Sideways, +1 Bull
+Rows after indicators: 2568  2014-10-16..2024-12-30
+
+======================================================================
+Walk-forward ANFIS (retrain each year-end, predict next year)
+======================================================================
+
+--- Fold 2020: train 1311 rows -> predict 253 rows ---
+  train RMSE=0.2119  final centres=
+[[0.1  0.44 0.75]
+ [0.1  0.44 0.9 ]
+ [0.3  0.14 0.86]]  sigmas=
+[[0.42 0.15 0.15]
+ [0.15 0.17 0.15]
+ [0.15 0.35 0.15]]
+
+--- Fold 2021: train 1564 rows -> predict 252 rows ---
+  train RMSE=0.1961  final centres=
+[[0.1  0.33 0.9 ]
+ [0.1  0.48 0.9 ]
+ [0.17 0.1  0.89]]  sigmas=
+[[0.15 0.15 0.15]
+ [0.15 0.15 0.15]
+ [0.15 0.19 0.15]]
+
+--- Fold 2022: train 1816 rows -> predict 251 rows ---
+  train RMSE=0.2263  final centres=
+[[0.1  0.32 0.9 ]
+ [0.13 0.51 0.9 ]
+ [0.25 0.9  0.88]]  sigmas=
+[[0.15 0.15 0.15]
+ [0.15 0.15 0.15]
+ [0.15 0.19 0.15]]
+
+--- Fold 2023: train 2067 rows -> predict 250 rows ---
+  train RMSE=0.1979  final centres=
+[[0.1  0.32 0.9 ]
+ [0.14 0.44 0.9 ]
+ [0.26 0.86 0.88]]  sigmas=
+[[0.15 0.15 0.15]
+ [0.15 0.15 0.15]
+ [0.15 0.19 0.15]]
+
+--- Fold 2024: train 2317 rows -> predict 251 rows ---
+  train RMSE=0.1991  final centres=
+[[0.1  0.32 0.9 ]
+ [0.1  0.45 0.9 ]
+ [0.27 0.9  0.87]]  sigmas=
+[[0.15 0.15 0.15]
+ [0.15 0.15 0.15]
+ [0.15 0.21 0.15]]
+
+Walk-forward regime accuracy (test 2020-24) = 0.879
+              precision    recall  f1-score   support
+
+        Bear       0.77      0.95      0.85       197
+    Sideways       0.74      0.48      0.58       220
+        Bull       0.93      0.97      0.95       840
+
+    accuracy                           0.88      1257
+   macro avg       0.81      0.80      0.80      1257
+weighted avg       0.87      0.88      0.87      1257
+
+Confusion:
+ [[188   9   0]
+ [ 55 106  59]
+ [  0  29 811]]
+
+======================================================================
+Static XGBoost — trained once on 2015-2019, 5-day direction
+======================================================================
+XGB train acc (5d dir) = 0.975
+Importances: [('sma_ratio', np.float32(0.09358928)), ('ATR_ratio', np.float32(0.093580864)), ('trend_dist', np.float32(0.09241686)), ('VIX', np.float32(0.082270026)), ('realized_vol20', np.float32(0.08093264)), ('MACD_hist', np.float32(0.07351093))]
+XGB test acc (5d dir) = 0.495
+
+======================================================================
+Backtest V2 (5 bps, long-only, positions shifted 1 day)
+======================================================================
+                        Strategy  Total Return  CAGR  Volatility (ann.)  Sharpe  Sortino  Max Drawdown  Calmar  Exposure  Turnover (ann.)
+                      Buy & Hold         0.952 0.143              0.210   0.744    0.910        -0.337   0.425     0.999            0.200
+   Static XGBoost (fixed sizing)         0.478 0.081              0.184   0.519    0.449        -0.283   0.288     0.438           10.425
+ANFIS Regime-Aware (pure sizing)         0.646 0.105              0.115   0.927    1.132        -0.184   0.570     0.727            4.700
+          ANFIS × XGBoost Hybrid         0.272 0.049              0.068   0.740    0.623        -0.123   0.402     0.210           12.031
+
+                                       Window  Static Return  Static MaxDD  ANFIS Return  ANFIS MaxDD  Hybrid Return  Hybrid MaxDD  BH Return  BH MaxDD  DD Improvement vs Static (pp)  Return Diff vs Static (pp)
+           COVID Crash (19 Feb - 23 Mar 2020)        -0.2466       -0.2832       -0.1018      -0.1018        -0.0064       -0.0272    -0.3372   -0.3372                        18.1424                     14.4819
+COVID Crash + Recovery (19 Feb - 31 Dec 2020)         0.2543       -0.2832        0.0582      -0.1018         0.1496       -0.0638     0.1257   -0.3372                        18.1424                    -19.6072
+      2022 Bear Market (03 Jan - 12 Oct 2022)        -0.1682       -0.1783       -0.1495      -0.1495        -0.0753       -0.0753    -0.2450   -0.2450                         2.8757                      1.8646
+                          Full Test 2020-2024         0.4784       -0.2832        0.6455      -0.1838         0.2720       -0.1228     0.9520   -0.3372                         9.9349                     16.7169
+
+Generating plots...
+  01_equity_curves.png
+  02_drawdown.png
+  03_covid_crash.png
+  04_2022_bear.png
+  05_regime_vix.png
+  06_membership_functions.png
+  07_training_loss.png
+  08_confusion_matrix.png
+  09_exposure.png
+
+HEADLINE V2: Static MaxDD=-28.3% Sharpe=0.52 Total=47.8%
+HEADLINE V2: ANFIS  MaxDD=-18.4% Sharpe=0.93 Total=64.6%
+HEADLINE V2: BH     MaxDD=-33.7% Sharpe=0.74 Total=95.2%
+Done V2.
